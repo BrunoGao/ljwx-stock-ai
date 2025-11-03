@@ -17,40 +17,40 @@ services:
       - TUSHARE_TOKEN=${TUSHARE_TOKEN}
       - DB_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     depends_on: [postgres]
-    ports: ["5001:5001"]
+    ports: ["45001:45001"]
 
   ai_recommender:
     build: ../apps/ai_recommender
     environment:
       - DB_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     depends_on: [postgres]
-    ports: ["5002:5002"]
+    ports: ["45002:45002"]
 
   backtest_engine:
     build: ../apps/backtest_engine
     depends_on: [postgres]
-    ports: ["5003:5003"]
+    ports: ["45003:45003"]
 
   report_service:
     build: ../apps/report_service
     depends_on: [postgres]
-    ports: ["5004:5004"]
+    ports: ["45004:45004"]
 
   langgraph:
     image: langgraph/langgraph:latest
     volumes:
       - ../orchestration/langgraph/projects/stock_ai:/workspace/stock_ai
-    ports: ["8080:8080"]
+    ports: ["48080:8080"]
 
   prometheus:
     image: prom/prometheus
     volumes:
       - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-    ports: ["9090:9090"]
+    ports: ["49090:9090"]
 
   grafana:
     image: grafana/grafana:latest
-    ports: ["3000:3000"]
+    ports: ["43000:3000"]
     volumes:
       - ../observability/grafana:/etc/grafana/provisioning
 
