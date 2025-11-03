@@ -1,0 +1,58 @@
+version: "3.9"
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["5432:5432"]
+    volumes:
+      - ../db/init_sql:/docker-entrypoint-initdb.d
+      - pg_data:/var/lib/postgresql/data
+
+  data_collector:
+    build: ../apps/data_collector
+    environment:
+      - TUSHARE_TOKEN=${TUSHARE_TOKEN}
+      - DB_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on: [postgres]
+    ports: ["5001:5001"]
+
+  ai_recommender:
+    build: ../apps/ai_recommender
+    environment:
+      - DB_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on: [postgres]
+    ports: ["5002:5002"]
+
+  backtest_engine:
+    build: ../apps/backtest_engine
+    depends_on: [postgres]
+    ports: ["5003:5003"]
+
+  report_service:
+    build: ../apps/report_service
+    depends_on: [postgres]
+    ports: ["5004:5004"]
+
+  langgraph:
+    image: langgraph/langgraph:latest
+    volumes:
+      - ../orchestration/langgraph/projects/stock_ai:/workspace/stock_ai
+    ports: ["8080:8080"]
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    volumes:
+      - ../observability/grafana:/etc/grafana/provisioning
+
+volumes:
+  pg_data:

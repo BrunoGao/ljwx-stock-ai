@@ -1,0 +1,30 @@
+flow:
+  name: "Stock AI FullCycle"
+  nodes:
+    - id: fetch
+      type: http
+      endpoint: "http://data_collector:5001/fetch"
+      method: POST
+      next: recommend
+
+    - id: recommend
+      type: http
+      endpoint: "http://ai_recommender:5002/recommend"
+      method: POST
+      next: backtest
+
+    - id: backtest
+      type: http
+      endpoint: "http://backtest_engine:5003/backtest/run"
+      method: POST
+      next: report
+
+    - id: report
+      type: http
+      endpoint: "http://report_service:5004/report/generate"
+      method: POST
+      next: audit
+
+    - id: audit
+      type: python
+      script: "scripts/write_audit.py"
